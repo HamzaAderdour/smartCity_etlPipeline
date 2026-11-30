@@ -1,125 +1,51 @@
-# Pipeline ETL pour l'analyse de données de capteurs IoT
+# Smart City IoT Streaming Pipeline Prototype
 
-## Description
-Ce projet implémente un pipeline ETL complet pour l'analyse en temps réel des données de capteurs IoT dans une ville intelligente. Le système collecte, traite et analyse les données de température, d'humidité et de pollution provenant de capteurs répartis dans différents quartiers.
+## Overview
 
-## Architecture Technique
+This Leyton internship project explores how to collect and analyze city sensor telemetry, including temperature, humidity, and air quality by district. The repository contains a Python architecture scaffold and dependency declarations. The producer, consumer, orchestration, storage, and API modules are placeholders.
 
-### 1. Data Ingestion Layer
-- **Kafka Producers** : Collecte de données depuis APIs réelles
-- **Topics Kafka** :
-  - `raw-sensor-data` : données brutes des capteurs
-  - `processed-data` : données traitées
-  - `alerts` : alertes et anomalies
-- **Sources de données** :
-  - APIs météo (OpenWeatherMap)
-  - APIs pollution (OpenAQ)
-  - Capteurs simulés pour compléter
+## Architecture
 
-### 2. Processing Layer
-- **Airflow DAGs** :
-  - Pipeline ETL toutes les 10 minutes
-  - Analyses historiques quotidiennes/hebdomadaires
-- **Celery Workers** :
-  - Nettoyage des données (suppression outliers)
-  - Calculs d'agrégations (moyennes horaires/quotidiennes)
-  - Détection d'anomalies
+The diagram shows the intended data flow. The prototype separates ingestion, scheduled processing, search storage, and serving.
 
-### 3. Storage Layer
-- **Elasticsearch** :
-  - Index `raw-sensor-data` : données brutes
-  - Index `hourly-aggregations` : moyennes horaires
-  - Index `daily-aggregations` : moyennes quotidiennes
-  - Index `alerts` : anomalies détectées
-
-### 4. API Layer
-- **FastAPI Endpoints** :
-  - `/api/v1/sensors/real-time` : données en temps réel
-  - `/api/v1/aggregations/hourly/{district}` : moyennes horaires
-  - `/api/v1/historical/{sensor_type}` : données historiques
-  - `/api/v1/alerts` : anomalies détectées
-  - `/api/v1/export/{format}` : export CSV/Excel
-
-### 5. Frontend Layer
-- Dashboard React responsive (microservice séparé)
-
-## Configuration des Services
-Services Docker Compose :
-- zookeeper
-- kafka
-- elasticsearch
-- airflow-webserver
-- airflow-scheduler
-- celery-worker
-- redis (broker Celery)
-- fastapi
-
-## Types de Données Collectées
-### Capteurs Environnementaux
-- **Température** : °C (outliers: < -50°C ou > 60°C)
-- **Humidité** : % (outliers: < 0% ou > 100%)
-- **Pollution** :
-  - PM2.5, PM10 (µg/m³)
-  - NO2, SO2, CO (ppb)
-  - Indice AQI
-
-## Workflow ETL
-### 1. Extract (Toutes les 10 minutes)
-- Collecte depuis APIs externes
-- Insertion dans Kafka topics
-- Validation des formats
-
-### 2. Transform
-- Nettoyage (suppression outliers)
-- Enrichissement (ajout métadonnées)
-- Calculs d'agrégations
-- Détection d'anomalies
-
-### 3. Load
-- Stockage dans Elasticsearch (données aberrantes et clean séparées)
-- Indexation optimisée pour requêtes
-- Archivage des données anciennes
-
-## APIs Externes
-### Données Météo
-- OpenWeatherMap : Température, humidité, pression
-### Données Pollution
-- OpenAQ : Qualité de l'air mondial
-
-## Fonctionnalités
-✅ Collecte en continu depuis APIs réelles
-✅ Pipeline ETL orchestré par Airflow
-✅ Traitement asynchrone avec Celery
-✅ Stockage optimisé avec Elasticsearch
-✅ API complète avec FastAPI
-✅ Dashboard React responsive
-✅ Possibilité d'export des données
-✅ Analyses historiques avancées
-
-## Structure du projet
-```
-├── 📂 config/           # Fichiers de configuration
-├── 📂 data-ingestion/   # Composants d'ingestion Kafka
-├── 📂 etl-pipeline/     # Pipeline ETL (Airflow, Celery)
-├── 📂 data-storage/     # Stockage Elasticsearch
-├── 📂 api/             # API FastAPI
+```mermaid
+flowchart LR
+    Sources["Weather and air-quality APIs<br/>Simulated sensors"] --> Producers["Python producers"]
+    Producers --> Kafka["Kafka raw sensor topic"]
+    Kafka --> Processing["Kafka consumers and ETL jobs"]
+    Airflow["Airflow schedules"] --> Processing
+    Processing --> Celery["Celery workers<br/>Clean, aggregate, detect anomalies"]
+    Kafka --> Raw["Raw data indexing"]
+    Raw --> Elastic["Elasticsearch"]
+    Celery --> Elastic
+    Elastic --> API["FastAPI<br/>Current readings and historical queries"]
 ```
 
-## Installation
-1. Cloner le repository
-2. Installer les dépendances : `pip install -r requirements.txt`
-3. Configurer les variables d'environnement
-4. Lancer les services (instructions détaillées à venir)
+The design calls for periodic API ingestion alongside simulated readings. Scheduled jobs would clean and aggregate telemetry, flag anomalies, and write raw and derived records to separate Elasticsearch indexes. FastAPI would expose current readings, aggregations, and historical queries. A dashboard was envisioned as a separate client.
 
-## Configuration
-Les fichiers de configuration se trouvent dans le dossier `config/` :
-- `airflow.cfg` : Configuration Airflow
-- `kafka.yml` : Configuration Kafka
-- `elasticsearch.yml` : Configuration Elasticsearch
-- `env.yml` : Variables d'environnement
+## Tech Stack
 
-## Développement
-Instructions pour le développement à venir...
+| Technology | Intended role |
+| --- | --- |
+| Python and Kafka | Retrieve, publish, and consume telemetry |
+| Apache Airflow | Schedule ingestion and historical analysis |
+| Celery | Run cleaning, aggregation, and anomaly detection tasks |
+| Elasticsearch | Index raw measurements and derived records |
+| FastAPI and Uvicorn | Serve telemetry and analytics to downstream clients |
 
-## Licence
-Propriétaire - Tous droits réservés 
+## Setup & Execution
+
+Clone the repository to inspect the module layout and dependency declarations.
+
+```bash
+git clone https://github.com/HamzaAderdour/smartCity_etlPipeline.git
+cd smartCity_etlPipeline
+```
+
+- [Ingestion](data-ingestion/kafka) contains the planned producer, consumer, and topic definitions.
+- [Processing](etl-pipeline) organizes the intended Airflow DAGs, Celery tasks, and transformations.
+- [Storage](data-storage) holds the planned schemas and Elasticsearch mappings.
+- [API](api/fastapi) contains the planned routes, response models, and services.
+- [Dependencies](requirements.txt) lists the libraries selected for the design.
+
+End-to-end execution requires implementing these modules, defining and validating the telemetry schemas, provisioning Kafka, Elasticsearch, Airflow, and a Celery broker, and supplying API credentials through local configuration. The repository provides no Compose file or runnable API entry point. Installing the dependencies alone does not start the pipeline.

@@ -1,0 +1,12 @@
+{
+  "title_en": "Smart City IoT Streaming Pipeline Prototype",
+  "title_fr": "Prototype de pipeline de streaming IoT pour ville intelligente",
+  "category": "internship",
+  "domain": "Data Engineering & IoT",
+  "metrics": [
+    "Kafka ingestion design",
+    "Airflow + Celery orchestration design",
+    "Elasticsearch + FastAPI architecture"
+  ],
+  "featured_order": 2
+}
