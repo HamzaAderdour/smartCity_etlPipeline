@@ -8,5 +8,24 @@
     "Airflow + Celery orchestration design",
     "Elasticsearch + FastAPI architecture"
   ],
-  "featured_order": 2
+  "featured_order": 2,
+  "display_title": "Smart City IoT Streaming Pipeline Prototype",
+  "organization": "Leyton",
+  "location_en": "Casablanca",
+  "location_fr": "Casablanca",
+  "role_en": "Data Engineer Intern",
+  "role_fr": "Stagiaire Data Engineer",
+  "period_en": "Apr 2025 – Jun 2025",
+  "period_fr": "Avr. 2025 – Juin 2025",
+  "start_date": "2025-04",
+  "summary_en": "I designed a real-time IoT ingestion pipeline for smart-city data.",
+  "summary_fr": "J’ai conçu un pipeline d’ingestion IoT en temps réel pour une ville intelligente.",
+  "stack": [
+    "Kafka",
+    "Airflow",
+    "Celery",
+    "Elasticsearch",
+    "FastAPI",
+    "Docker"
+  ]
 }
