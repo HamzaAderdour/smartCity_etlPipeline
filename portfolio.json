@@ -27,5 +27,6 @@
     "Elasticsearch",
     "FastAPI",
     "Docker"
-  ]
+  ],
+  "cover_image": "assets/cover.png"
 }
